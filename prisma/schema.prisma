@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  salesperson
+  manager
+}
+
+enum ReportStatus {
+  draft
+  submitted
+}
+
+enum CommentTarget {
+  problem
+  plan
+  general
+}
+
+model Salesperson {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(255)
+  password   String   @db.VarChar(255)
+  department String?  @db.VarChar(100)
+  role       Role
+  managerId  Int?     @map("manager_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  manager      Salesperson?  @relation("ManagerSubordinates", fields: [managerId], references: [id])
+  subordinates Salesperson[] @relation("ManagerSubordinates")
+  dailyReports DailyReport[]
+  comments     Comment[]
+
+  @@map("salespeople")
+}
+
+model Customer {
+  id          Int      @id @default(autoincrement())
+  companyName String   @db.VarChar(200) @map("company_name")
+  contactName String   @db.VarChar(100) @map("contact_name")
+  phone       String?  @db.VarChar(20)
+  email       String?  @db.VarChar(255)
+  address     String?  @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  visitRecords VisitRecord[]
+
+  @@map("customers")
+}
+
+model DailyReport {
+  id            Int          @id @default(autoincrement())
+  salespersonId Int          @map("salesperson_id")
+  reportDate    DateTime     @db.Date @map("report_date")
+  problem       String?      @db.Text
+  plan          String?      @db.Text
+  status        ReportStatus @default(draft)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  salesperson  Salesperson   @relation(fields: [salespersonId], references: [id])
+  visitRecords VisitRecord[]
+  comments     Comment[]
+
+  @@unique([salespersonId, reportDate])
+  @@map("daily_reports")
+}
+
+model VisitRecord {
+  id            Int      @id @default(autoincrement())
+  dailyReportId Int      @map("daily_report_id")
+  customerId    Int      @map("customer_id")
+  visitedAt     String?  @db.VarChar(5) @map("visited_at")
+  content       String   @db.Text
+  nextAction    String?  @db.Text @map("next_action")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  dailyReport DailyReport @relation(fields: [dailyReportId], references: [id])
+  customer    Customer    @relation(fields: [customerId], references: [id])
+
+  @@map("visit_records")
+}
+
+model Comment {
+  id            Int           @id @default(autoincrement())
+  dailyReportId Int           @map("daily_report_id")
+  commenterId   Int           @map("commenter_id")
+  target        CommentTarget
+  body          String        @db.Text
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  dailyReport DailyReport @relation(fields: [dailyReportId], references: [id])
+  commenter   Salesperson @relation(fields: [commenterId], references: [id])
+
+  @@map("comments")
+}
