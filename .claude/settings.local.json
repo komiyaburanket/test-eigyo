@@ -6,7 +6,21 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(/usr/local/Cellar/node/25.8.1_1/bin/npm install:*)",
-      "Bash(git -C /Users/yoshiaki/Desktop/dev/claude/test-eigyo config core.hooksPath)"
+      "Bash(git -C /Users/yoshiaki/Desktop/dev/claude/test-eigyo config core.hooksPath)",
+      "Bash(npm run:*)",
+      "Bash(npx next:*)",
+      "Bash(npx eslint:*)",
+      "Bash(git push:*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(gh issue:*)",
+      "Bash(npm install:*)",
+      "mcp__context7__resolve-library-id",
+      "Bash(git worktree:*)",
+      "mcp__context7__query-docs",
+      "Bash(npx prisma:*)",
+      "Bash(npm list:*)",
+      "Bash(npx:*)"
     ]
   }
 }
